@@ -136,7 +136,8 @@ def engine(d, f0, f1):
 
 
 idle_start = LN[3]["s"] + 1.5
-idle = engine(K["busGo"] - idle_start, 38, 38) * curve([(0, 0), (idle_start, 0), (idle_start + 1, 1), (999, 1)])[int(idle_start * SR):int(K["busGo"] * SR)]
+idle = engine(K["busGo"] - idle_start, 38, 38)
+idle *= curve([(0, 0), (idle_start, 0), (idle_start + 1, 1), (999, 1)])[int(idle_start * SR):][: len(idle)]
 add(fx, idle, idle_start, 0.22, 0.3)
 hiss = filt(noise(0.7), "highpass", 2500) * env(int(0.7 * SR), 0.02, 0.2)
 add(fx, hiss, K["doorClose"] - 0.45, 0.35, 0.4)
