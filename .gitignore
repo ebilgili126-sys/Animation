@@ -5,3 +5,5 @@ output/
 *.log
 .DS_Store
 animations/
+videos/*/mix.wav
+videos/ahmet-part1/ahmet-part1.mp4

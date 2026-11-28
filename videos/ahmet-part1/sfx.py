@@ -249,7 +249,7 @@ add(fx, ris + tone(np.geomspace(150, 900, int(rd * SR)), rd) * np.linspace(0, 1,
 gate = 1 - sm(K["freeze"] - 0.03, K["freeze"], T)
 fx *= gate[:, None]
 mu *= gate[:, None]
-add(fx, tone(np.geomspace(60, 28, int(3 * SR)), 3, harm=(1, 2)) * env(int(3 * SR), 0.003, 0.9), K["freeze"], 0.9)
+add(fx, tone(np.geomspace(60, 28, int(3 * SR)), 3, harm=(1, 2)) * env(int(3 * SR), 0.003, 0.9), K["freeze"], 0.45)
 add(fx, filt(noise(1.2), "lowpass", 2000) * env(int(1.2 * SR), 0.002, 0.15), K["freeze"], 0.5)
 add(mu, tone(1760, 3.5, harm=(1, 2.0), decay=1.2), K["freeze"], 0.05)
 place(mu, pad([55, 82.4], 6, 0.05, bright=300), K["freeze"] + 0.4, K["end"] + 0.4, 1.0)
@@ -272,7 +272,7 @@ vo /= np.abs(vo).max()
 # duck music/effects under the voice
 act = np.convolve((np.abs(vo) > 0.02).astype(float), np.ones(int(0.3 * SR)) / (0.3 * SR), "same")
 duck = 1 - 0.45 * np.clip(act * 3, 0, 1)
-mix = (fx + mu * 1.0) * duck[:, None] + vo[:, None] * 0.55
-mix /= np.abs(mix).max() / 0.95
+mix = (fx * 0.8 + mu * 1.3) * duck[:, None] + vo[:, None] * 0.9
+mix = np.tanh(mix * 1.1) * 0.95
 wavfile.write(D / "mix.wav", SR, (mix * 32767).astype(np.int16))
 print("ok", mix.shape[0] / SR)
