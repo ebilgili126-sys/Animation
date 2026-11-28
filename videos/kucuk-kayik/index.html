@@ -1,0 +1,65 @@
+<!doctype html><meta charset="utf-8"><title>Küçük Kayık</title>
+<style>body{margin:0;background:#000}canvas{display:block}</style>
+<canvas id="c" width="1280" height="720"></canvas>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d'),W=1280,H=720,S=9;
+const subs=["Bir sabah, Deniz adında küçük bir kız, kağıttan bir kayık yaptı ve onu dalgalara bıraktı.",
+"Kayık güneşin altında süzüldü. Martılar ona yol boyunca eşlik etti.",
+"Ama birden gökyüzü karardı. Rüzgar esti, dalgalar büyüdü.",
+"Kayık korktu, ama yelkenini dik tuttu ve uzaktaki fenerin ışığını gördü.",
+"Sonunda sakin bir kıyıya vardı. Çünkü her fırtınadan sonra güneş yeniden doğar."];
+// sky palettes per scene [top,bottom,sea]
+const P=[["#f6a26b","#ffe3b0","#2f7fa8"],["#4aa8e8","#bfe6ff","#1f78b4"],["#2b2f3a","#5a5f6b","#1d3440"],["#0b1530","#24345e","#0e2238"],["#f08a5d","#ffd9a0","#2e86ab"]];
+const lerp=(a,b,k)=>a+(b-a)*k, hx=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16));
+const mix=(a,b,k)=>{a=hx(a);b=hx(b);return`rgb(${a.map((v,i)=>Math.round(lerp(v,b[i],k))).join()})`};
+const ease=k=>k<0?0:k>1?1:k*k*(3-2*k);
+function col(t,j){const s=Math.min(4,Math.floor(t/S)),k=ease((t-s*S)/1.5),p=s?P[s-1]:P[0];return mix(p[j],P[s][j],k)}
+function wave(t,y,amp,f,sp){return y+Math.sin(t*sp+f)*amp}
+function draw(t){
+ const s=Math.min(4,Math.floor(t/S)),ls=t-s*S,storm=s==2?1:0;
+ let g=x.createLinearGradient(0,0,0,H*.62);g.addColorStop(0,col(t,0));g.addColorStop(1,col(t,1));x.fillStyle=g;x.fillRect(0,0,W,H);
+ // stars at night
+ if(s==3){x.fillStyle="#fff";for(let i=0;i<60;i++){x.globalAlpha=.4+.6*Math.abs(Math.sin(t*2+i));x.fillRect((i*197)%W,(i*83)%380,2,2)}x.globalAlpha=1}
+ // sun / moon
+ if(s!=2){const sy=s==0?lerp(470,230,ease(ls/S)):s==4?lerp(480,240,ease(ls/S)):s==1?150:120,sx=s==3?1050:s==1?950:300;
+  x.fillStyle=s==3?"#f3f0d8":"#fff3b0";x.shadowColor=x.fillStyle;x.shadowBlur=60;x.beginPath();x.arc(sx,sy,s==3?40:60,0,7);x.fill();x.shadowBlur=0}
+ // clouds
+ x.fillStyle=storm?"#3a3d46":"rgba(255,255,255,.85)";
+ for(let i=0;i<(storm?7:3);i++){const cx=((i*330+t*(storm?60:15))%(W+400))-200,cy=80+(i%3)*60;
+  for(let j=0;j<4;j++){x.beginPath();x.arc(cx+j*45,cy+(j%2)*-18,40+j%2*12,0,7);x.fill()}}
+ // lightning
+ if(storm&&(ls%3)>2.2&&(ls%3)<2.35){x.fillStyle="rgba(255,255,255,.7)";x.fillRect(0,0,W,H)}
+ // gulls
+ if(s==1){x.strokeStyle="#333";x.lineWidth=3;for(let i=0;i<3;i++){const gx=200+ls*90+i*70,gy=200+i*30+Math.sin(t*3+i)*10,w=Math.sin(t*8+i)*8;
+  x.beginPath();x.moveTo(gx-18,gy-w);x.quadraticCurveTo(gx-8,gy-12,gx,gy);x.quadraticCurveTo(gx+8,gy-12,gx+18,gy-w);x.stroke()}}
+ // lighthouse
+ if(s>=3){const lx=1100;x.fillStyle="#2a2a2a";x.fillRect(lx-60,430,200,40);x.fillStyle="#eee";x.beginPath();x.moveTo(lx-20,430);x.lineTo(lx+20,430);x.lineTo(lx+12,300);x.lineTo(lx-12,300);x.fill();
+  x.fillStyle="#c0392b";x.fillRect(lx-16,360,32,18);x.fillStyle="#ffd54a";x.fillRect(lx-12,284,24,16);
+  if(s==3){const a=Math.PI+Math.sin(t*1.2)*.35;x.fillStyle="rgba(255,230,120,.25)";x.beginPath();x.moveTo(lx,292);x.lineTo(lx+Math.cos(a-.08)*1400,292+Math.sin(a-.08)*1400);x.lineTo(lx+Math.cos(a+.08)*1400,292+Math.sin(a+.08)*1400);x.fill()}}
+ // shore with sand in final scene
+ if(s==4){x.fillStyle="#e8c98a";x.beginPath();x.moveTo(820,H);x.quadraticCurveTo(950,440,W,430);x.lineTo(W,H);x.fill()}
+ // sea layers
+ const amp=storm?38:s==3?14:8,sea=col(t,2);
+ for(let L=0;L<3;L++){x.fillStyle=L==0?sea:mix(s==2?"#1d3440":"#1f78b4","#0a1a2a",L*.3);x.globalAlpha=L==0?1:.6;
+  x.beginPath();x.moveTo(0,H);for(let px=0;px<=W;px+=20)x.lineTo(px,wave(t,450+L*70,amp*(1+L*.3),px*.012+L,1.5+L*.4));x.lineTo(W,H);x.fill()}x.globalAlpha=1;
+ // boat
+ const prog=t/45,bx=s==4?lerp(560,820,ease(ls/7)):lerp(120,900,Math.min(prog/0.8,1)),by=wave(t,450,amp,bx*.012,1.5)-6,rot=Math.cos(t*1.5+bx*.012)*amp*.012;
+ x.save();x.translate(bx,by);x.rotate(rot);x.fillStyle="#fafafa";x.strokeStyle="#999";x.lineWidth=2;
+ x.beginPath();x.moveTo(-60,-10);x.lineTo(60,-10);x.lineTo(38,18);x.lineTo(-38,18);x.closePath();x.fill();x.stroke();
+ x.beginPath();x.moveTo(0,-10);x.lineTo(0,-80);x.lineTo(42,-14);x.closePath();x.fill();x.stroke();
+ x.beginPath();x.moveTo(0,-10);x.lineTo(0,-64);x.lineTo(-30,-14);x.closePath();x.fillStyle="#eaeaea";x.fill();x.stroke();x.restore();
+ // rain
+ if(storm){x.strokeStyle="rgba(200,210,230,.5)";x.lineWidth=2;x.beginPath();for(let i=0;i<120;i++){const rx=(i*53+t*300)%W,ry=(i*97+t*900)%H;x.moveTo(rx,ry);x.lineTo(rx-8,ry+22)}x.stroke()}
+ // girl on shore, scene 0
+ if(s==0&&ls<5){const ga=1-ease((ls-3.5)/1.5);x.globalAlpha=ga;x.fillStyle="#3b2a20";x.beginPath();x.arc(70,360,14,0,7);x.fill();x.fillStyle="#e74c3c";x.beginPath();x.moveTo(56,376);x.lineTo(84,376);x.lineTo(92,420);x.lineTo(48,420);x.fill();x.globalAlpha=1}
+ // title
+ if(t<3){x.globalAlpha=1-ease((t-2)/1);x.fillStyle="#fff";x.font="bold 64px DejaVu Sans";x.textAlign="center";x.shadowColor="#000";x.shadowBlur=12;x.fillText("Küçük Kayığın Yolculuğu",W/2,H/2-60);x.shadowBlur=0;x.globalAlpha=1}
+ if(t>42){x.globalAlpha=ease((t-42)/1.5);x.fillStyle="#fff";x.font="bold 72px DejaVu Sans";x.textAlign="center";x.shadowColor="#000";x.shadowBlur=12;x.fillText("Son",W/2,H/2-60);x.shadowBlur=0;x.globalAlpha=1}
+ // subtitle
+ const sub=subs[s];x.font="26px DejaVu Sans";x.textAlign="center";const words=sub.split(" ");let lines=[""];
+ for(const w of words){const tl=(lines.at(-1)+" "+w).trim();if(x.measureText(tl).width>1000)lines.push(w);else lines[lines.length-1]=tl}
+ x.fillStyle="rgba(0,0,0,.55)";x.fillRect(120,H-40-lines.length*36,W-240,lines.length*36+20);
+ x.fillStyle="#fff";lines.forEach((l,i)=>x.fillText(l,W/2,H-45-(lines.length-1-i)*36));
+}
+if(!window.RENDER){const t0=performance.now();(function f(){draw(((performance.now()-t0)/1000)%45);requestAnimationFrame(f)})()}
+</script>
