@@ -43,8 +43,8 @@ Requires Node.js 18 or newer and [Claude Code](https://code.claude.com), signed 
 Claude Code login, so no API key is needed.
 
 ```bash
-git clone https://github.com/ProProgramer123/claude-animation-studio.git
-cd claude-animation-studio
+git clone https://github.com/ebilgili126-sys/Animation.git
+cd Animation
 npm install
 npm run build
 ```
