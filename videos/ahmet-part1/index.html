@@ -1,8 +1,10 @@
 <!doctype html><meta charset="utf-8"><title>Ahmet ve Son Otobüs</title>
 <style>html,body{margin:0;background:#000}canvas#out{display:block;max-height:100vh;margin:auto}</style>
 <canvas id="out" width="720" height="1280"></canvas>
-<script src="vendor/three.min.js"></script><script src="timeline.js"></script>
-<script>
+<script src="timeline.js"></script>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 const W=720,H=1280,K=TL.k,LN=TL.lines,FB=-300;
 const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),lerp=(a,b,k)=>a+(b-a)*k;
 const sm=(a,b,t)=>{const k=clamp((t-a)/(b-a));return k*k*(3-2*k)};
@@ -87,44 +89,36 @@ const vox=new THREE.InstancedMesh(new THREE.BoxGeometry(.35,.35,.35),new THREE.M
 const voxD=[...Array(260)].map(()=>[rnd()*11-5.5,rnd()*3+.3,rnd()*2.6-1.3,rnd()*2-1,rnd()*3+1,rnd()*2-1,rnd()]);
 function busX(t){const a=t-K.busGo;if(a<0)return SX+3;const v=7;const d=a<2?.5*3.5*a*a: 7+ (a-2)*v;return SX+3+Math.min(d,62)}
 
-// ---------- Ahmet ----------
-function makeKid(){
- const g=new THREE.Group(),skin=M('#e3b08a'),jk=M('#c0262d',{roughness:.6}),jn=M('#2c3e66'),sh=M('#f3f3f3'),hr=M('#2a1a10'),bg=M('#f2b705'),blk=M('#111');
- const hips=new THREE.Group();hips.position.y=.92;g.add(hips);
- const torso=new THREE.Group();hips.add(torso);
- const body=mesh(new THREE.CapsuleGeometry(.24,.42,6,14),jk,torso,0,.36,0);body.scale.z=.75;
- mesh(new THREE.TorusGeometry(.17,.06,8,16),jk,torso,0,.7,-.08).rotation.x=Math.PI/2.4;
- box(.4,.46,.18,bg,0,.4,-.27,torso);box(.06,.5,.04,M('#333'),-.13,.45,-.17,torso);box(.06,.5,.04,M('#333'),.13,.45,-.17,torso);
- const head=new THREE.Group();head.position.y=.86;torso.add(head);
- mesh(new THREE.CylinderGeometry(.07,.08,.12),skin,head,0,-.08,0);
- const hd=mesh(new THREE.SphereGeometry(.2,24,18),skin,head,0,.12,0);hd.scale.set(1,1.1,1);
- const hair=mesh(new THREE.SphereGeometry(.215,24,12,0,Math.PI*2,0,Math.PI*.5),hr,head,0,.15,-.02);hair.rotation.x=-.25;
- mesh(new THREE.SphereGeometry(.12,12,8),hr,head,0,.24,.1).scale.set(1.3,.5,.8);
- [-1,1].forEach(s=>{mesh(new THREE.SphereGeometry(.028,10,8),blk,head,s*.07,.14,.18);box(.07,.015,.02,hr,s*.07,.2,.18,head);mesh(new THREE.SphereGeometry(.04,8,6),skin,head,s*.2,.12,0)});
- mesh(new THREE.SphereGeometry(.03,8,6),skin,head,0,.09,.2);box(.07,.012,.02,M('#8a3b32'),0,.02,.18,head);
- const limb=(x,y,par,m,r,l,handM)=>{const s=new THREE.Group();s.position.set(x,y,0);par.add(s);mesh(new THREE.CapsuleGeometry(r,l,4,10),m,s,0,-l/2-r*.3,0);
-  const e=new THREE.Group();e.position.y=-l-r;s.add(e);mesh(new THREE.CapsuleGeometry(r*.92,l,4,10),m,e,0,-l/2-r*.3,0);
-  const end=new THREE.Group();end.position.y=-l-r*1.6;e.add(end);if(handM)mesh(new THREE.SphereGeometry(r*.95,10,8),handM,end);return{s,e,end}};
- const aL=limb(.31,.62,torso,jk,.075,.24,skin),aR=limb(-.31,.62,torso,jk,.075,.24,skin);
- const lL=limb(.12,0,hips,jn,.095,.3),lR=limb(-.12,0,hips,jn,.095,.3);
- [lL,lR].forEach(l=>box(.17,.12,.3,sh,0,.04,.06,l.end));
- g.scale.setScalar(.8);S.add(g);return{g,hips,torso,head,aL,aR,lL,lR}}
-const A=makeKid();
-function pose(k,p){
- const ph=p.ph||0,s=Math.sin(ph),c=Math.cos(ph),a=p.amp||0,cr=p.crouch||0;
- k.lL.s.rotation.x=s*.9*a-cr*1.5;k.lR.s.rotation.x=-s*.9*a-cr*1.5;
- k.lL.e.rotation.x=Math.max(0,-c)*1.3*a+cr*2.3+.05;k.lR.e.rotation.x=Math.max(0,c)*1.3*a+cr*2.3+.05;
- k.lL.end.rotation.x=-cr*.8;k.lR.end.rotation.x=-cr*.8;
- k.hips.position.y=.92-cr*.4+Math.abs(s)*.06*a;k.torso.rotation.x=.28*a+cr*.55;k.torso.rotation.y=s*.15*a;
- k.aL.s.rotation.set(-s*1.1*a,0,.08);k.aR.s.rotation.set(s*1.1*a,0,-.08);k.aL.e.rotation.x=-(.25+1.1*a);k.aR.e.rotation.x=-(.25+1.1*a);
- const ov=(arm,x,z,e,w)=>{if(!w)return;arm.s.rotation.x=lerp(arm.s.rotation.x,x,w);arm.s.rotation.z=lerp(arm.s.rotation.z,z,w);arm.e.rotation.x=lerp(arm.e.rotation.x,e,w)};
- ov(k.aR,-2.7,.2,-.2,p.reach||0);             // reach for the bus
- ov(k.aR,-2.9,-.5,-1.2,p.shield||0);ov(k.aL,-2.9,.5,-1.2,p.shield||0);  // hands over head
- ov(k.aL,-1.3,-.5,-1.5,p.watch||0);           // look at watch
- ov(k.aR,-1.35,.05,-.15,p.palm||0);           // palm out to the snow
- ov(k.aR,-.7,.4,-1.25,p.hold||0);ov(k.aL,-.7,-.4,-1.25,p.hold||0);
- ov(k.aR,-1.5-cr*.2,0,-.1,p.pick||0);
- k.head.rotation.set(-(p.look||0)*.65+(p.down||0)*.5,p.turn||0,0)}
+// ---------- Ahmet (rigged Mixamo character "Adam", clips retargeted by bone name) ----------
+const loader=new GLTFLoader(),adam=await loader.loadAsync('assets/Adam.glb');
+const A={g:new THREE.Group(),bones:{}};S.add(A.g);const model=adam.scene;A.g.add(model);
+model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=false;o.frustumCulled=false;[].concat(o.material).forEach(m=>{m.metalness=0;m.roughness=Math.max(m.roughness??.8,.75)})}if(o.isBone)A.bones[o.name.replace(/^mixamorig\d*/,'')]=o});
+const PRE=Object.values(A.bones)[0].name.match(/^mixamorig\d*/)[0];
+model.scale.setScalar(1.65/1.78);
+{model.updateMatrixWorld(true);const sp=A.bones.Spine2,bag=new THREE.Group();S.add(bag);
+ const bm=M('#1f4e79',{roughness:.7});box(.3,.38,.14,bm,0,0,0,bag);box(.26,.14,.05,M('#173a5c'),0,-.08,-.09,bag);
+ const wp=sp.getWorldPosition(V());bag.position.set(wp.x,wp.y-.12,wp.z-.16);sp.attach(bag)}
+const mixer=new THREE.AnimationMixer(model),acts={};
+const CLIPS=['Idle','Walking','Running','Running_To_Stop','Surprised','Look_Around','Nervously_Look_Around','Standing_Yell','Sad_Idle','Texting_While_Standing','Kneeling_Down','Standing_Idle_02_Looking','Looking'];
+await Promise.all(CLIPS.map(async n=>{const g=await loader.loadAsync(`assets/anim/${n}.glb`),c=g.animations[0];
+ c.tracks=c.tracks.filter(tr=>A.bones[tr.name.split('.')[0].replace(/^mixamorig\d*/,'')]).map(tr=>{tr=tr.clone();tr.name=tr.name.replace(/^mixamorig\d*/,PRE);
+  if(/Hips\.position$/.test(tr.name)){for(let i=0;i<tr.values.length;i+=3){tr.values[i]=0;tr.values[i+1]*=.98/1.04;tr.values[i+2]=0}}return tr});
+ c.name=n;const a=mixer.clipAction(c);a.play();a.setEffectiveWeight(0);acts[n]=a}));
+// timeline of clips: [clip, start, end, rate, loop]
+const Ln=LN,SEG=[
+ ['Idle',-1,1.2,1,1],['Walking',1.2,4.4,.7,1],['Idle',4.4,K.darkStart,1,1],['Look_Around',K.darkStart,K.thunder1,1,0],
+ ['Surprised',K.thunder1,K.thunder1+2.4,1.1,0],['Nervously_Look_Around',K.thunder1+2.4,K.runStart-.3,1,1],
+ ['Running',K.runStart-.3,K.arrive-.35,1.15,1],['Running_To_Stop',K.arrive-.35,K.arrive+.7,1,0],['Standing_Yell',K.arrive+.7,Ln[5].s-.2,1,0],
+ ['Walking',Ln[5].s-.2,Ln[5].s+1.4,.8,1],['Sad_Idle',Ln[5].s+1.4,Ln[6].s-.3,1,1],['Looking',Ln[6].s-.3,K.fbEnd+.4,1,1],
+ ['Nervously_Look_Around',K.fbEnd+.4,Ln[11].s-.6,1,1],['Walking',Ln[11].s-.6,Ln[11].s+.7,.8,1],['Look_Around',Ln[11].s+.7,K.noteFall+1.6,.8,1],
+ ['Idle',K.noteFall+1.6,K.pick-2.1,1,1],['Kneeling_Down',K.pick-2.1,K.pick+.85,1,0],['Kneeling_Down',K.pick+.85,K.pick+2.3,1.15,0,1],['Texting_While_Standing',K.pick+2.3,999,.6,1]];
+function animate(t){
+ const i=SEG.findIndex(s=>t>=s[1]&&t<s[2]);Object.values(acts).forEach(a=>a.setEffectiveWeight(0));
+ const use=(s,w)=>{const a=acts[s[0]],d=a.getClip().duration;let lt=(t-s[1])*s[3];lt=s[4]?lt%d:Math.min(lt,d-.001);if(s[5])lt=Math.max(1.0,d-.001-lt);a.time=Math.max(0,lt);a.setEffectiveWeight(a.getEffectiveWeight()+w)};
+ const s=SEG[i],f=i>0?sm(s[1],s[1]+.3,t):1;use(s,f);if(f<1)use(SEG[i-1],1-f);mixer.update(0);
+ const hd=A.bones.Head,look=sm(K.darkStart+.5,K.thunder1,t)*(1-sm(K.thunder1+.2,K.thunder1+.8,t))+sm(Ln[11].s+.8,Ln[11].s+1.8,t)*(1-sm(K.noteFall+1,K.noteFall+2,t));
+ const down=sm(K.noteFall+1.2,K.noteFall+2.2,t)*(1-sm(K.pick-1.2,K.pick-.8,t))+sm(K.pick+2.3,K.pick+2.9,t)*.25;
+ hd.rotation.x+= -look*.45+down*.35}
 
 // ---------- weather ----------
 const RN=2600,rainG=new THREE.BufferGeometry(),rainP=new Float32Array(RN*6),rainSeed=[...Array(RN)].map(()=>[rnd(),rnd(),rnd(),rnd()]);
@@ -189,7 +183,7 @@ function frame(tt){
  const clear=new THREE.Color('#8fcfff'),storm=new THREE.Color('#2a2f38'),snowSky=new THREE.Color('#8b98a8');
  const sky=clear.clone().lerp(storm,dark).lerp(snowSky,sm(K.snowStart,K.snowStart+3,t)).lerp(new THREE.Color('#dfe8ff'),fl*.7);
  S.background=sky;S.fog.color.copy(sky);S.fog.near=lerp(30,8,Math.max(ri,si*.8));S.fog.far=lerp(160,70,Math.max(ri,si));
- hemi.intensity=lerp(1.3,.85,dark)+si*.5+fl*2.5;sun.intensity=lerp(3.2,.7,dark)+si*.3;bolt.intensity=fl*4;
+ hemi.intensity=lerp(1.3,.85,dark)+si*.15+fl*2.5;sun.intensity=lerp(3.2,.7,dark);bolt.intensity=fl*4;
  winMs.forEach(m=>m.emissiveIntensity=dark*.9);lampM.emissiveIntensity=dark*2;puddleM.opacity=ri*.85+(1-cover)*sm(K.rainStart,K.rainStart+6,t)*.4*(1-ri);
  snowables.forEach(m=>m.color.copy(m.userData.base).lerp(new THREE.Color('#f2f5fa'),cover*(m===asphalt?.75:.92)));
  // door
@@ -202,27 +196,21 @@ function frame(tt){
  const vd=t-K.glitchStart-1.2;vox.visible=vd>0&&vd<5&&!fb;const mm=new THREE.Matrix4();
  voxD.forEach((d,i)=>{const life=clamp(vd*1.2-d[6]*1.5);mm.makeScale(1-life,1-life,1-life);mm.setPosition(bx+d[0]+d[3]*life*4,d[1]+d[4]*life*4,3.6+d[2]+d[5]*life*4);vox.setMatrixAt(i,mm)});vox.instanceMatrix.needsUpdate=true;
  // Ahmet
- const x=kidX(t);let p={look:0},walkIn=sm(1.2,4.4,t);
- let kz=lerp(-1.75,.6,walkIn),kx=x,ry=0;
- if(t<K.runStart){p.ph=t*7;p.amp=(t>1.2&&t<4.4)?.45:0;p.look=sm(K.darkStart-.3,K.darkStart+1.2,t);p.shield=sm(K.rainStart,K.rainStart+.8,t);ry=sm(K.runStart-.8,K.runStart,t)*Math.PI/2;p.turn=sm(K.rainStart+2,K.rainStart+3,t)*.4*(1-sm(K.runStart-.8,K.runStart,t))}
- else if(t<K.arrive){p.ph=(t-K.runStart)*11;p.amp=1;ry=Math.PI/2;kz=lerp(.6,1.75,sm(K.runStart,K.arrive,t));p.look=-.2}
- else{ry=Math.PI/2;kz=1.75;p.reach=sm(K.arrive,K.arrive+.4,t)*(1-sm(K.arrive+1.8,K.arrive+2.6,t));p.amp=.25*(1-sm(K.arrive,K.arrive+.6,t));p.ph=t*11;
-  const w=sm(L(5).s-.2,L(5).s+1.4,t);kx=lerp(29.3,30,w);kz=lerp(1.75,.75,w);const w2=sm(LN[11].s-.6,LN[11].s+.7,t);kz=lerp(kz,1.9,w2);if(w2>0&&w2<1){p.ph=t*7;p.amp=.4}ry=lerp(Math.PI/2,0,w);if(w>0&&w<1){p.ph=t*7;p.amp=.4}
-  if(t>L(6).s-.3){ry=lerp(0,Math.PI/2.3,sm(L(6).s-.3,L(6).s+.5,t)*(1-sm(K.fbStart,K.fbStart+.1,t)))}
-  p.watch=sm(L(10).s+.6,L(10).s+1.3,t)*(1-sm(L(10).e-.4,L(10).e+.3,t));p.down=p.watch;
-  p.look=sm(L(11).s+.2,L(11).s+1.2,t)*(1-sm(K.noteFall+1.5,K.noteFall+2.5,t));p.palm=sm(L(11).s+1.5,L(11).s+2.5,t)*(1-sm(K.noteFall-.2,K.noteFall+.6,t));
-  p.down=Math.max(p.down,sm(K.noteFall+1.5,K.noteFall+2.5,t)*.9);
-  p.crouch=sm(K.crouch,K.pick,t)*(1-sm(K.pick+.2,K.stand,t));p.pick=sm(K.crouch+.3,K.pick,t)*(1-sm(K.pick+.3,K.stand,t));
-  p.hold=sm(K.pick+.4,K.stand+.3,t);if(p.hold>0)p.down=lerp(p.down,.75,p.hold)}
- A.g.position.set(kx,.14,kz);A.g.rotation.y=ry;pose(A,p);A.g.visible=!fb;
+ const x=kidX(t),walkIn=sm(1.2,4.4,t);let kz=lerp(-1.75,.6,walkIn),kx=x,ry=0;
+ if(t<K.runStart)ry=sm(K.runStart-.8,K.runStart,t)*Math.PI/2;
+ else if(t<K.arrive){ry=Math.PI/2;kz=lerp(.6,1.75,sm(K.runStart,K.arrive,t))}
+ else{const w=sm(L(5).s-.2,L(5).s+1.4,t);kx=lerp(29.3,30,w);kz=lerp(1.75,.75,w);ry=lerp(Math.PI/2,0,w);
+  kz=lerp(kz,1.9,sm(LN[11].s-.6,LN[11].s+.7,t));
+  if(t>L(6).s-.3)ry=lerp(0,Math.PI/2.3,sm(L(6).s-.3,L(6).s+.5,t)*(1-sm(K.fbEnd,K.fbEnd+.1,t)))}
+ A.g.position.set(kx,.14,kz);A.g.rotation.y=ry+(window.TXOFF??.6)*sm(K.pick+2.2,K.pick+2.7,t);animate(t);A.g.visible=!fb;
  // note flight
  note.visible=t>K.noteFall&&!fb;
- if(note.visible){const k=clamp((t-K.noteFall)/(K.noteLand-K.noteFall)),ground=V(kx+.35,.17,kz+.55);
+ if(note.visible){const k=clamp((t-K.noteFall)/(K.noteLand-K.noteFall)),ground=V(kx+.08,.17,kz+.42);
   if(t<K.pick){const e=1-Math.pow(1-k,1.6);note.position.set(lerp(kx+1.5,ground.x,e)+Math.sin(k*9)*.4*(1-k),lerp(6,ground.y,e),lerp(kz+1.5,ground.z,e)+Math.cos(k*7)*.3*(1-k));
    note.rotation.set(k<1?Math.sin(t*4)*.8-Math.PI/2*k:-Math.PI/2,t*2*(1-k),k<1?Math.cos(t*3)*.6:0)}
-  else{A.g.updateMatrixWorld(true);const hR=V(),hL=V();A.aR.end.getWorldPosition(hR);A.aL.end.getWorldPosition(hL);const hp=hR.add(hL).multiplyScalar(.5);
-   const gp=V(kx+.35,.17,kz+.55),kk=sm(K.pick,K.pick+.35,t);note.position.lerpVectors(gp,hp.add(V(0,.04,.06)),kk);
-   const u=sm(K.unfold,K.freeze,t);note.rotation.set(lerp(-Math.PI/2,-.35,sm(K.pick,K.stand+.2,t))+u*.15,0,u*.25);note.scale.setScalar(1+u*.12)}
+  else{A.g.updateMatrixWorld(true);const hR=V(),hL=V();A.bones.RightHand.getWorldPosition(hR);A.bones.LeftHand.getWorldPosition(hL);const hp=hR.clone().lerp(hR.add(hL).multiplyScalar(.5),sm(K.pick+2.2,K.pick+2.9,t));
+   const gp=V(kx+.08,.17,kz+.42),kk=sm(K.pick-.5,K.pick+.1,t);const hold=sm(K.pick+2.2,K.pick+2.9,t);note.position.lerpVectors(gp,hp.add(V(0,.04-.13*hold,.06+.12*hold)),kk);
+   const u=sm(K.unfold,K.freeze,t);note.rotation.set(lerp(-Math.PI/2,-1.15,sm(K.pick,K.pick+2.6,t))+u*.15,0,u*.25);note.scale.setScalar((1+u*.12)*(1-.3*hold))}
   const glow=sm(K.noteFall,K.noteFall+.5,t)*(t<K.noteLand?1:.4)+sm(K.unfold,K.freeze,t)*1.2;noteMesh.material.emissiveIntensity=glow*.5;noteGlow.intensity=glow*2}
  // flashback lights
  roomLamp.intensity=fb?10:0;roomSun.intensity=fb?14:0;R.toneMappingExposure=fb?.8:1;if(t>LN[6].s&&t<K.fbStart){S.fog.near=25;S.fog.far=170}if(fb){hemi.intensity=.35;sun.intensity=0;S.background=new THREE.Color('#120c08');S.fog.near=50;S.fog.far=200}
@@ -241,7 +229,7 @@ function frame(tt){
  else if(t<LN[11].s)shot(t,K.fbEnd,LN[11].s,[35,2.3,6],[33.5,1.8,4.5],[30,1.3,.8],[30,1.2,.8],40,38);
  else if(t<K.noteFall)shot(t,LN[11].s,K.noteFall,[30.4,.6,4.6],[30.2,.55,4.3],[30,2.2,2],[30,3.2,1.8],50,50);
  else if(t<K.crouch){const k=sm(K.noteFall,K.noteLand,t);camP.set(lerp(31.8,30.9,k),lerp(2.2,.55,k),lerp(5.4,4.1,k));camL.copy(note.position);cam.fov=lerp(46,40,k)}
- else shot(t,K.crouch,K.freeze,[30.3,1.0,4.4],[30.45,1.7,3.75],[30.2,.7,2.4],[30.0,1.3,1.9],42,38);
+ else shot(t,K.crouch,K.freeze,[30.4,.9,4.3],[30.4,1.5,4.1],[30.1,.6,2.2],[30.0,1.25,1.9],42,38);
  cam.position.copy(camP);cam.lookAt(camL);cam.updateProjectionMatrix();
  sun.position.set(kp[0]+18,26,kp[2]+12);sun.target.position.set(kp[0],0,kp[2]);
  weather(t,V(cam.position.x+ (camL.x-cam.position.x)*.3,0,cam.position.z+(camL.z-cam.position.z)*.3),fb?0:ri,fb?0:si);
@@ -279,6 +267,6 @@ function composite(tt,st){
   txt("Devamı Part 2'de...",W/2,H*.86,50,'#4cc9f0','Inter Display Black',10,b)}
  ctx.fillStyle=`rgba(0,0,0,${1-sm(0,.6,tt)})`;ctx.fillRect(0,0,W,H)}
 
-window.renderAt=t=>{const st=frame(t);composite(t,st)};
+window.A=A;window.SEG=SEG;window.renderAt=t=>{const st=frame(t);composite(t,st)};window.ready=1;
 if(!window.RENDER){const t0=performance.now();(function f(){const t=((performance.now()-t0)/1000)%K.end;renderAt(t);requestAnimationFrame(f)})()}
 </script>

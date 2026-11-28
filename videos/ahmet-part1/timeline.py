@@ -2,6 +2,7 @@
 import json, subprocess, pathlib
 
 D = pathlib.Path(__file__).parent
+VO = "vo2"  # Chatterbox narration (vo/ holds the older Piper take)
 texts = (D / "narration.txt").read_text(encoding="utf-8").strip().split("\n")
 # pause before each line (seconds): leaves room for thunder, the bus, transitions
 gaps = [1.2, 0.6, 1.8, 0.8, 0.5, 1.4, 0.9, 1.6, 0.8, 0.7, 1.6, 0.8, 1.0, 1.2]
@@ -13,7 +14,7 @@ def dur(p):
 lines, t = [], 0.0
 for i, txt in enumerate(texts):
     t += gaps[i]
-    d = dur(D / "vo" / f"{i:02d}.wav")
+    d = dur(D / VO / f"{i:02d}.wav")
     lines.append({"s": round(t, 3), "e": round(t + d, 3), "text": txt})
     t += d
 

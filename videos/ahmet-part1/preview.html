@@ -1,0 +1,13 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+const R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R.setSize(400,700);R.toneMapping=THREE.ACESFilmicToneMapping;document.body.appendChild(R.domElement);
+const S=new THREE.Scene();S.background=new THREE.Color('#9aa');S.add(new THREE.HemisphereLight(0xffffff,0x444444,2));const d=new THREE.DirectionalLight(0xffffff,2.5);d.position.set(2,4,5);S.add(d);
+const c=new THREE.PerspectiveCamera(30,400/700,.01,100);
+window.show=async(u)=>{S.children.filter(o=>o.isGroup||o.type==='Object3D').forEach(o=>S.remove(o));const g=await new GLTFLoader().loadAsync(u);const m=g.scene;S.add(m);
+ const b=new THREE.Box3().setFromObject(m),sz=b.getSize(new THREE.Vector3()),ce=b.getCenter(new THREE.Vector3());
+ c.position.set(ce.x,ce.y+sz.y*.1,ce.z+sz.y*2.4);c.lookAt(ce.x,ce.y+sz.y*.05,ce.z);R.render(S,c);
+ const bones=[];m.traverse(o=>{if(o.isBone)bones.push(o.name)});return JSON.stringify({h:sz.y,bones:bones.slice(0,3),n:bones.length,anims:g.animations.map(a=>a.name+':'+a.duration.toFixed(1))})};
+window.ready=1;
+</script>

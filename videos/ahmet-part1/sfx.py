@@ -5,6 +5,7 @@ import scipy.signal as ss
 from scipy.io import wavfile
 
 D = pathlib.Path(__file__).parent
+VO = "vo2"  # Chatterbox narration (vo/ holds the older Piper take)
 TL = json.loads((D / "timeline.json").read_text(encoding="utf-8"))
 K, LN = TL["k"], TL["lines"]
 SR = 44100
@@ -259,7 +260,7 @@ add(mu, tone(1318.5, 2, harm=(1, 3), decay=0.5), K["freeze"] + 1.45, 0.05)
 # ---------------- narration ----------------
 vo = np.zeros(N)
 for i, l in enumerate(LN):
-    sr, x = wavfile.read(D / "vo" / f"{i:02d}.wav")
+    sr, x = wavfile.read(D / VO / f"{i:02d}.wav")
     x = x.astype(float) / 32768
     x = ss.resample_poly(x, SR, sr)
     x = filt(x, "highpass", 90)

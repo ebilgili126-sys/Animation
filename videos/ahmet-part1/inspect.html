@@ -1,0 +1,10 @@
+<!doctype html><meta charset="utf-8">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+const L=new GLTFLoader();
+window.info=async u=>{const g=await L.loadAsync(u);const r={scene:[]};g.scene.traverse(o=>{if(r.scene.length<6)r.scene.push(o.type+':'+o.name+' s='+o.scale.x.toFixed(3)+' p='+o.position.toArray().map(v=>v.toFixed(2)))});
+ r.clips=g.animations.map(a=>({n:a.name,d:a.duration.toFixed(2),k:a.tracks.length,t:a.tracks.slice(0,3).map(t=>t.name),hips:(a.tracks.find(t=>/Hips\.position/.test(t.name))||{values:[]}).values.slice(0,3).map(v=>v.toFixed(2)),hipsEnd:(()=>{const t=a.tracks.find(t=>/Hips\.position/.test(t.name));return t?Array.from(t.values.slice(-3)).map(v=>v.toFixed(1)):null})()}));
+ let mats=0,tex=new Set();g.scene.traverse(o=>{if(o.isMesh){mats++;for(const k of ['map','normalMap'])if(o.material[k])tex.add(o.material[k].image.width)}});r.meshes=mats;r.tex=[...tex];return JSON.stringify(r)};
+window.ready=1;
+</script>
