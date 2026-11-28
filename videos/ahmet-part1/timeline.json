@@ -1,0 +1,101 @@
+{
+ "lines": [
+  {
+   "s": 1.2,
+   "e": 5.217,
+   "text": "Bir sabah Ahmet, okula gitmek için evden dışarı adımını attı."
+  },
+  {
+   "s": 5.817,
+   "e": 10.451,
+   "text": "Hava pırıl pırıldı. Ama tam o anda, gökyüzü bir anda karardı."
+  },
+  {
+   "s": 12.251,
+   "e": 16.384,
+   "text": "Gök gürledi, ve bardaktan boşalırcasına bir yağmur başladı."
+  },
+  {
+   "s": 17.184,
+   "e": 22.107,
+   "text": "Okula yetişmesi gereken Ahmet, yağmura aldırmadan otobüs durağına koştu."
+  },
+  {
+   "s": 22.607,
+   "e": 25.718,
+   "text": "Ve otobüsü, sadece bir saniyeyle kaçırdı."
+  },
+  {
+   "s": 27.118,
+   "e": 33.681,
+   "text": "Panik yapmadı. Durakta beklemeye başladı. Ama farkında olmadığı bir şey vardı."
+  },
+  {
+   "s": 34.581,
+   "e": 37.971,
+   "text": "Bu otobüs, sanal dünyaya giden son otobüstü."
+  },
+  {
+   "s": 39.571,
+   "e": 47.863,
+   "text": "O sabah uyandığında, annesinin neden evde olmadığını hiç sorgulamamıştı. Çünkü annesi, başucuna bir not bırakmıştı."
+  },
+  {
+   "s": 48.663,
+   "e": 54.469,
+   "text": "Canım oğlum, benim küçük bir işim çıktı. Sen hazırlan, ve kahvaltını okulda yap."
+  },
+  {
+   "s": 55.169,
+   "e": 59.477,
+   "text": "Oysa annesi ona, kahvaltısını her zaman evde yapmasını söylerdi."
+  },
+  {
+   "s": 61.077,
+   "e": 65.233,
+   "text": "On beş dakikadan uzun süredir bekleyen Ahmet, bir gariplik sezdi."
+  },
+  {
+   "s": 66.033,
+   "e": 70.863,
+   "text": "Az önce bardaktan boşalırcasına yağan yağmur, bir anda kara dönmüştü."
+  },
+  {
+   "s": 71.863,
+   "e": 75.973,
+   "text": "Tam o sırada, ayak ucuna, kar tanesi şeklinde bir not düştü."
+  },
+  {
+   "s": 77.173,
+   "e": 81.296,
+   "text": "Ahmet uzanıp kâğıdı aldı. İçinde şunlar yazıyordu."
+  }
+ ],
+ "k": {
+  "darkStart": 7.817,
+  "darkEnd": 10.751,
+  "thunder1": 10.701,
+  "rainStart": 10.951,
+  "runStart": 16.784,
+  "thunder2": 20.184,
+  "doorClose": 22.907,
+  "busGo": 23.507,
+  "arrive": 24.507,
+  "glitchStart": 34.881,
+  "glitchEnd": 38.971,
+  "fbStart": 39.071,
+  "noteClose": 48.263,
+  "fbEnd": 60.477,
+  "thunder3": 61.377,
+  "snowStart": 66.833,
+  "rainEnd": 69.033,
+  "noteFall": 72.063,
+  "noteLand": 76.573,
+  "crouch": 77.173,
+  "pick": 78.173,
+  "stand": 79.073,
+  "unfold": 79.673,
+  "freeze": 81.546,
+  "end": 86.046
+ }
+}
